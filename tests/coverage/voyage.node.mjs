@@ -33,4 +33,32 @@ test('a complete voyage through the visible controls restores the bell and prese
  assert.equal(store.get('last-laugh-lagoon-save-v1'),manual);
  click('load');click('confirm-load');assert.doesNotMatch(root.html,/THE END/);assert.match(root.html,/<h1>The Crooked Cup/);
  click('restart');click('confirm-restart');assert.match(root.html,/<h1>Lantern Wharf/);assert.equal(store.get('last-laugh-lagoon-save-v1'),manual);
+
+ // Practice separately from the voyage; after learning, use meanings in a new bout.
+ click('duel');assert.match(root.html,/No retorts yet/);
+ click('duel-practice');
+ for(let i=0;i<2;i++){click('duel-answer--1');assert.match(root.html,/Retort learned/);click('duel-next');}
+ assert.match(root.html,/Bout lost, knowledge kept/);
+ click('duel-practice');
+ click('duel-answer-1');click('duel-next');
+ click('duel-answer--1');assert.match(root.html,/Retort learned/);click('duel-next');
+ click('duel-answer-0');click('duel-next');
+ assert.match(root.html,/Practice won/);
+ click('duel-master');
+ for(let i=0;i<3;i++){click('duel-answer-'+i);assert.match(root.html,/clean parry/);click('duel-next');}
+ assert.match(root.html,/Instructor defeated/);
+ click('close');
+ assert.equal(store.get('last-laugh-lagoon-save-v1'),manual);
+ key('4');click('cancel');assert.match(root.html,/Action cancelled/);
+ go('tavern');click('verb-talk');click('target-barkeep');click('end-talk');
+ assert.match(root.html,/return to this conversation/);
+ store.delete('last-laugh-lagoon-save-v1');click('load');
+ assert.match(root.html,/No valid save was found/);
+ localStorage.setItem=()=>{throw Error('quota');};click('save');
+ assert.match(root.html,/could not store the save/);
+ click('duel');click('duel-practice');click('duel-answer--1');
+ assert.match(root.html,/Retorts could not be saved/);
+ localStorage.getItem=()=>{throw Error('unavailable');};click('close');click('load');
+ assert.match(root.html,/Storage is unavailable/);
+
 });
