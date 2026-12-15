@@ -79,3 +79,10 @@ test('completed voyages can still inspect the wharf without changing progress',(
 test('hints recognize a lens already recovered before the vane repair',()=>{
  const s=run(steps.slice(0,9));assert.match(hint(s,0),/lens.*bag/i);
 });
+
+test('the restored bell has an epilogue description without changing the voyage',()=>{
+ const finished=run();
+ const r=transition(finished,{type:'interact',verb:'look',target:'mooring'});
+ assert.equal(r.state,finished);
+ assert.match(r.message,/bell hangs proudly/i);
+});

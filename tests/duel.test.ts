@@ -14,3 +14,10 @@ test('wrong replies lose without erasing knowledge; persistence validates knowle
  const saved=loadDuel(saveDuel(s));assert.deepEqual(saved.learned,s.learned);assert.equal(saved.phase,'idle');
  for(const raw of ['{bad','{"version":1,"learned":[0,0],"masterWon":false}','{"version":1,"learned":[],"masterWon":true}','{"version":1,"learned":["0"],"masterWon":false}'])assert.deepEqual(loadDuel(raw),freshDuel());
 });
+
+test('advancing a bout cannot skip an unanswered exchange or change an idle notebook', () => {
+ const idle=freshDuel(), ask=startDuel(idle,'practice');
+ assert.equal(nextExchange(idle),idle);
+ assert.equal(nextExchange(ask),ask);
+ assert.equal(question(ask),0);
+});
